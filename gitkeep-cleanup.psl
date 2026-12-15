@@ -1,0 +1,29 @@
+
+# Run from your project root
+
+$directories = Get-ChildItem -Path . -Directory -Recurse -Force |
+    Sort-Object { $_.FullName.Length } -Descending
+
+foreach ($directory in $directories) {
+
+    $items = @(Get-ChildItem -LiteralPath $directory.FullName -Force)
+
+    $gitkeep = Join-Path $directory.FullName ".gitkeep"
+
+    # Empty directory: create .gitkeep
+    if ($items.Count -eq 0) {
+        New-Item -Path $gitkeep -ItemType File | Out-Null
+        Write-Host "Created: $gitkeep" -ForegroundColor Green
+    }
+
+    # Directory has other contents: remove unnecessary .gitkeep
+    elseif (
+        (Test-Path -LiteralPath $gitkeep) -and
+        $items.Count -gt 1
+    ) {
+        Remove-Item -LiteralPath $gitkeep -Force
+        Write-Host "Removed: $gitkeep" -ForegroundColor Yellow
+    }
+}
+
+Write-Host "`nGitkeep cleanup completed!" -ForegroundColor Cyan
